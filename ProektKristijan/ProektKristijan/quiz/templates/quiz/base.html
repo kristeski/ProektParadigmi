@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="mk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Математички квиз{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'quiz/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'quiz/css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="app-body{% if request.resolver_match.url_name == 'take_test' and request.session.question_ids and request.session.start_time %} active-quiz-page{% endif %}">
+    <nav class="navbar navbar-expand-lg app-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'quiz:home' %}">
+                <span class="brand-mark">∑</span>
+                <span>Математички квиз</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Отвори навигација">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'quiz:home' %}">Почетна</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'leaderboard' %}active{% endif %}" href="{% url 'quiz:leaderboard' %}">Ранг-листа</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap app-nav-actions">
+                    {% if user.is_authenticated %}
+                        <span class="user-pill">{{ user.username }}</span>
+                        <a class="btn btn-outline-light btn-sm px-3" href="{% url 'quiz:logout' %}">Одјави се</a>
+                    {% else %}
+                        <a class="btn btn-outline-light btn-sm px-3" href="{% url 'login' %}">Најави се</a>
+                        <a class="btn btn-light btn-sm px-3" href="{% url 'quiz:signup' %}">Регистрација</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-4 py-lg-5">
+        <div class="container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Затвори"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script src="{% static 'quiz/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

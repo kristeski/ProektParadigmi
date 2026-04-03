@@ -1,0 +1,61 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Регистрација - Математички квиз{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7 col-xl-6">
+        <section class="auth-card">
+            <div class="text-center mb-4">
+                <span class="section-kicker">Креирај профил</span>
+                <h1 class="h2 mb-2">Регистрација</h1>
+                <p class="muted-copy mb-0">Зачувај ги резултатите и натпреварувај се на ранг-листата.</p>
+            </div>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        {{ form.first_name.label_tag }}
+                        {{ form.first_name }}
+                        {{ form.first_name.errors }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.last_name.label_tag }}
+                        {{ form.last_name }}
+                        {{ form.last_name.errors }}
+                    </div>
+                    <div class="col-12">
+                        {{ form.username.label_tag }}
+                        {{ form.username }}
+                        {% if form.username.help_text %}<div class="form-text">{{ form.username.help_text }}</div>{% endif %}
+                        {{ form.username.errors }}
+                    </div>
+                    <div class="col-12">
+                        {{ form.email.label_tag }}
+                        {{ form.email }}
+                        {% if form.email.help_text %}<div class="form-text">{{ form.email.help_text }}</div>{% endif %}
+                        {{ form.email.errors }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.password1.label_tag }}
+                        {{ form.password1 }}
+                        {% if form.password1.help_text %}<div class="form-text">{{ form.password1.help_text|safe }}</div>{% endif %}
+                        {{ form.password1.errors }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.password2.label_tag }}
+                        {{ form.password2 }}
+                        {% if form.password2.help_text %}<div class="form-text">{{ form.password2.help_text|safe }}</div>{% endif %}
+                        {{ form.password2.errors }}
+                    </div>
+                </div>
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">Креирај профил</button>
+                </div>
+            </form>
+            <p class="mt-4 text-center mb-0">Веќе имаш профил? <a href="{% url 'login' %}">Најави се</a>.</p>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Најава - Математички квиз{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-5 col-xl-4">
+        <section class="auth-card">
+            <div class="text-center mb-4">
+                <span class="section-kicker">Добредојде повторно</span>
+                <h1 class="h2 mb-2">Најава</h1>
+                <p class="muted-copy mb-0">Продолжи од таму каде што застана.</p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.errors %}
+                    <div class="alert alert-danger" role="alert">Провери ги внесените податоци и обиди се повторно.</div>
+                {% endif %}
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">Корисничко име</label>
+                    <input type="text" name="username" autofocus required id="id_username" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label for="id_password" class="form-label">Лозинка</label>
+                    <input type="password" name="password" required id="id_password" class="form-control">
+                </div>
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">Најави се</button>
+                </div>
+            </form>
+
+            <p class="mt-4 text-center mb-0">Немаш профил? <a href="{% url 'quiz:signup' %}">Регистрирај се</a>.</p>
+        </section>
+    </div>
+</div>
+{% endblock %}

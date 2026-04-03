@@ -1,0 +1,74 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Резултат - Математички квиз{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+        <section class="result-card text-center">
+            <span class="section-kicker">Завршено</span>
+            <h1 class="display-6 fw-bold mb-3">Твој резултат</h1>
+            <p class="result-score mb-2">{{ score }} / {{ total_questions }}</p>
+            <div class="result-breakdown-grid mb-4">
+                <div class="result-breakdown-item">
+                    <span class="result-breakdown-label">Затворени прашања</span>
+                    <strong>{{ multiple_choice_score }} / {{ multiple_choice_total }}</strong>
+                </div>
+                <div class="result-breakdown-item">
+                    <span class="result-breakdown-label">Отворени прашања</span>
+                    <strong>{{ open_score }} / {{ open_total }}</strong>
+                </div>
+            </div>
+            <p class="result-meta mb-1">Оценка (1–5): <strong>{{ grade }}</strong></p>
+            <p class="result-meta mb-4">Потрошено време: <strong>{{ time_taken }}</strong></p>
+
+            {% if user.is_authenticated %}
+                <div class="alert alert-success text-start">Твојот резултат е зачуван и може да се појави на ранг-листата.</div>
+            {% else %}
+                <div class="alert alert-warning text-start">Тестот го заврши како гостин. Најави се следниот пат ако сакаш резултатот да се зачува.</div>
+            {% endif %}
+
+            {% if open_results %}
+            <section class="text-start mt-4">
+                <h2 class="h4 mb-3">AI проверка на отворените прашања</h2>
+                <div class="open-results-list">
+                    {% for item in open_results %}
+                    <article class="open-result-card">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-2">
+                            <h3 class="h6 mb-0">Прашање {{ forloop.counter }}</h3>
+                            <span class="open-result-score">{{ item.score }}/1</span>
+                        </div>
+                        <div class="open-result-prompt mb-2">{{ item.prompt_text|linebreaksbr }}</div>
+                        <div class="open-result-block">
+                            <div class="open-result-label">Твој одговор</div>
+                            <div class="open-result-body">{{ item.student_answer|default:"Нема внесен одговор."|linebreaksbr }}</div>
+                        </div>
+                        <div class="open-result-block mt-2">
+                            <div class="open-result-label">Фидбек</div>
+                            <div class="open-result-body">{{ item.feedback|linebreaksbr }}</div>
+                        </div>
+                        <div class="open-result-meta mt-2">
+                            <span class="badge text-bg-light border">Статус: {{ item.verdict }}</span>
+                            {% if item.used_fallback %}
+                                <span class="badge text-bg-warning">Fallback проверка</span>
+                            {% else %}
+                                <span class="badge text-bg-success">API проверка</span>
+                            {% endif %}
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+                <a href="{% url 'quiz:take_test' %}" class="btn btn-primary btn-lg px-4">Обиди се повторно</a>
+                <a href="{% url 'quiz:home' %}" class="btn btn-outline-primary btn-lg px-4">Почетна</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'quiz:leaderboard' %}" class="btn btn-light btn-lg px-4 border">Ранг-листа</a>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

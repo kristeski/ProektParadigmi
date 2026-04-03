@@ -1,0 +1,61 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Ранг-листа - Математички квиз{% endblock %}
+
+{% block content %}
+<section class="page-header-card mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div>
+            <span class="section-kicker">Рангирање</span>
+            <h1 class="h2 mb-2">Глобална ранг-листа</h1>
+            <p class="muted-copy mb-0">Топ 20 корисници во последните четири недели, рангирани според процент на успешност и време.</p>
+        </div>
+        <a href="{% url 'quiz:take_test' %}" class="btn btn-primary btn-lg">Започни квиз</a>
+    </div>
+</section>
+
+{% if guest_notice %}
+<section class="alert alert-light border shadow-sm mb-4" role="note">
+    <strong>Мала напомена:</strong> Ранг-листата може слободно да се разгледува и како гостин, но ако сакате и Вашиот резултат да се појави тука, најавете се на профил пред да решавате квиз.
+</section>
+{% endif %}
+
+<section class="content-card">
+    {% if leaderboard %}
+    <div class="table-responsive">
+        <table class="table leaderboard-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Корисник</th>
+                    <th scope="col">Резултат</th>
+                    <th scope="col">Успешност</th>
+                    <th scope="col">Време</th>
+                    <th scope="col">Оценка (1–5)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in leaderboard %}
+                <tr>
+                    <th scope="row">
+                        <span class="rank-pill {% if forloop.counter <= 3 %}rank-pill-top{% endif %}">{{ forloop.counter }}</span>
+                    </th>
+                    <td class="fw-semibold">{{ result.user.username }}</td>
+                    <td>{{ result.score }}/{{ result.total_questions }}</td>
+                    <td>{{ result.score_percent|floatformat:1 }}%</td>
+                    <td>{{ result.total_time }}</td>
+                    <td><span class="grade-pill">{{ result.grade }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-5 text-center">
+        <h2 class="h4 mb-2">Сè уште нема резултати</h2>
+        <p class="muted-copy mb-4">Реши го првиот тест и постави го темпото за останатите.</p>
+        <a href="{% url 'quiz:take_test' %}" class="btn btn-primary">Започни квиз</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

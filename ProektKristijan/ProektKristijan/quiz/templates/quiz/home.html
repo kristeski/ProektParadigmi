@@ -1,0 +1,95 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Почетна - Математички квиз{% endblock %}
+
+{% block content %}
+<section class="hero-card mb-4 mb-lg-5">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-7">
+            <span class="section-kicker">Онлајн платформа за вежбање</span>
+            <h1 class="display-5 fw-bold mb-3">Подгответе се за матура по математика на побрз и поинтересен начин!</h1>
+            <p class="hero-text mb-4">
+                Вежбајте со 20 случајно избрани прашања со понудени одговори и уште 5 потешки отворени задачи што се оценуваат со AI поддршка.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'quiz:take_test' %}" class="btn btn-primary btn-lg px-4">Започни квиз</a>
+
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="hero-stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">25</div>
+                    <div class="stat-label">Прашања по тест (20 + 5)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">Клик за почеток</div>
+                </div>
+                <div class="stat-card stat-card-wide">
+                    <div class="stat-value">Случаен избор</div>
+                    <div class="stat-label">Секој нов обид носи ново множество на прашања</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-lg-8">
+        <div class="content-card h-100">
+            <div class="card-section-header">
+                <div>
+                    <span class="section-kicker">Како функционира</span>
+                    <h2 class="h3 mb-1">Едноставен тек, целосен фокус</h2>
+                </div>
+            </div>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="feature-badge">1</div>
+                    <div>
+                        <h3>Започни го квизот</h3>
+                        <p>Притисни на "Започни квиз" полето и започни со решавање веднаш.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-badge">2</div>
+                    <div>
+                        <h3>Одговори и предај</h3>
+                        <p>Решавај ги прашањата во произволен распоред и следи си го резултатот за затворените задачи во живо.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-badge">3</div>
+                    <div>
+                        <h3>Провери резултат</h3>
+                        <p>По предавањето на Вашите резултати погледнете го Вашето место на ранг-листата.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="content-card h-100">
+            <span class="section-kicker">Профил</span>
+            {% if user.is_authenticated %}
+                <h2 class="h4 mb-3">Добредојдовте, {{ user.username }}</h2>
+                <p class="muted-copy">Вашиот резултат ќе биде поставен на ранг-листата при завршувањето на квизот.</p>
+                <div class="stacked-actions mt-4">
+                    <a href="{% url 'quiz:take_test' %}" class="btn btn-primary w-100">Нов квиз</a>
+                    <a href="{% url 'quiz:leaderboard' %}" class="btn btn-outline-primary w-100">Отвори ранг-листа</a>
+                </div>
+            {% else %}
+                <h2 class="h4 mb-3">Достапен е и гостински режим</h2>
+                <p class="muted-copy">Можете да вежбате како гостин, но за Вашите резултатите да се прикажат на ранг-листата треба да сте најавени.</p>
+                <div class="stacked-actions mt-4">
+                    <a href="{% url 'quiz:signup' %}" class="btn btn-primary w-100">Креирај профил</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary w-100">Најави се</a>
+                    <a href="{% url 'quiz:take_test' %}" class="btn btn-light w-100 border">Продолжи како гостин</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'quiz/base.html' %}
+{% load static %}
+
+{% block title %}Решавање тест - Математички квиз{% endblock %}
+
+{% block extra_head %}
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="exam-wrapper">
+    <aside class="exam-sidebar">
+        <div class="sidebar-block">
+            <span class="section-kicker text-white-50">Тековен напредок</span>
+            <h2 class="sidebar-title">Затворени прашања</h2>
+            <div class="scoreboard">
+                <svg id="score-chart" width="120" height="120" viewBox="0 0 36 36" aria-hidden="true">
+                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="circle" stroke-dasharray="0,100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <text x="18" y="20.5" class="score-text" text-anchor="middle" dominant-baseline="middle">0/{{ multiple_choice_total }}</text>
+                </svg>
+            </div>
+        </div>
+        <div id="countdown-timer" class="timer" data-duration="7200">
+            <span class="timer-label">Преостанато време</span>
+            <span id="time">02:00:00</span>
+        </div>
+        <div class="sidebar-note mt-3">
+            За затворените прашања резултатот се ажурира веднаш. Отворените 5 прашања се проверуваат по предавање преку AI API.
+        </div>
+    </aside>
+
+    <section class="exam-content">
+        <div class="exam-header mb-4">
+            <div>
+                <span class="section-kicker">Испитен режим</span>
+                <h1 class="h2 mb-1">Тест по математика</h1>
+                <p class="muted-copy mb-0">Првите 20 прашања се со понудени одговори, а на крајот има 5 потешки отворени задачи со образложување чекор по чекор.</p>
+            </div>
+            <div class="exam-summary-badge">{{ total_questions }} прашања</div>
+        </div>
+
+        <form id="quiz-form" method="post">
+            {% csrf_token %}
+
+            <div class="question-section-header">
+                <h2 class="h4 mb-1">Дел 1: Прашања со повеќекратен избор</h2>
+                <p class="muted-copy mb-0">Избери една опција и потврди ја со копчето под прашањето.</p>
+            </div>
+
+            <div class="question-list">
+                {% for question in questions %}
+                <article class="question-card question" data-qid="{{ question.id }}" data-correct="{{ question.correct_option }}" data-checked="false">
+                    <div class="question-topbar">
+                        <span class="question-number">Прашање {{ forloop.counter }}</span>
+                    </div>
+                    <div class="question-text math-text">{{ question.question_text|linebreaksbr }}</div>
+
+                    <div class="answer-grid">
+                        <div class="form-check answer-option">
+                            <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_1" value="1">
+                            <label class="form-check-label option-text math-text" for="q{{ question.id }}_1">{{ question.option1|linebreaksbr }}</label>
+                        </div>
+                        <div class="form-check answer-option">
+                            <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_2" value="2">
+                            <label class="form-check-label option-text math-text" for="q{{ question.id }}_2">{{ question.option2|linebreaksbr }}</label>
+                        </div>
+                        <div class="form-check answer-option">
+                            <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_3" value="3">
+                            <label class="form-check-label option-text math-text" for="q{{ question.id }}_3">{{ question.option3|linebreaksbr }}</label>
+                        </div>
+                        <div class="form-check answer-option">
+                            <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_4" value="4">
+                            <label class="form-check-label option-text math-text" for="q{{ question.id }}_4">{{ question.option4|linebreaksbr }}</label>
+                        </div>
+                    </div>
+
+                    <div class="question-feedback" aria-live="polite"></div>
+
+                    <div class="question-actions mt-3">
+                        <button type="button" class="btn btn-primary btn-sm btn-check-answer">Провери го одговорот</button>
+                        <button type="button" class="btn btn-outline-success btn-sm btn-view-answer d-none" aria-hidden="true">Прикажи точен одговор</button>
+                    </div>
+                </article>
+                {% empty %}
+                <div class="alert alert-warning">Нема доволно затворени прашања во базата.</div>
+                {% endfor %}
+            </div>
+
+            <div class="question-section-header mt-5">
+                <h2 class="h4 mb-1">Дел 2: Потешки отворени прашања</h2>
+                <p class="muted-copy mb-0">Овде не е доволен само крајниот резултат — напиши ги чекорите на решавањето. Оценувањето се прави по предавање.</p>
+            </div>
+
+            <div class="question-list">
+                {% for question in open_questions %}
+                <article class="question-card open-question-card">
+                    <div class="question-topbar">
+                        <span class="question-number">Отворено прашање {{ forloop.counter }}</span>
+                    </div>
+                    <div class="question-text math-text">{{ question.prompt_text|linebreaksbr }}</div>
+                    <label class="form-label fw-semibold" for="open_question_{{ question.id }}">Твој чекор-по-чекор одговор</label>
+                    <textarea
+                        class="form-control open-answer-field"
+                        id="open_question_{{ question.id }}"
+                        name="open_question_{{ question.id }}"
+                        rows="8"
+                        placeholder="Напиши го решението чекор по чекор..."
+                    ></textarea>
+                    <div class="open-answer-hint">Совет: напиши ги трансформациите, формулите и конечниот резултат на посебен ред.</div>
+                </article>
+                {% empty %}
+                <div class="alert alert-info">Во моментов нема внесени активни отворени прашања. Можеш да ги додадеш преку Django admin.</div>
+                {% endfor %}
+            </div>
+
+            <div class="submit-bar mt-4">
+                <div>
+                    <h2 class="h5 mb-1">Подготвен/а си да завршиш?</h2>
+                    <p class="muted-copy mb-0">По предавањето, затворените прашања се пресметуваат веднаш, а отворените добиваат AI евалуација и краток фидбек.</p>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg px-4">Предај одговори</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'quiz/js/timer.js' %}"></script>
+    <script src="{% static 'quiz/js/exam.js' %}?v=5"></script>
+{% endblock %}
